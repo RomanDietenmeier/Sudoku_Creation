@@ -6,6 +6,9 @@
 |---|---|
 | `sudoku_engine.py` | Gemeinsame Engine. Sie enthält: Technik-Leiter mit 20 Stufen (`LADDER`, leichteste zuerst), `solve_with(puzzle, stage)`, `needed_stage`, `count_solutions`, `second_rate` (feine Bewertung) und `load_human_rate()`. |
 | `creator.ipynb` | Erzeugt pro Technikstufe Intro- und Practice-Sudokus in `curriculum_sudokus.jsonl` und pro Level (Beginner bis Extreme) Sudokus in `level_sudokus.jsonl`. Hängt neue an (`APPEND = True`). |
+| `creator_heft.ipynb` | Erzeugt Sudokus **gezielt menschenfreundlich** für das Heft (Rohling der Zielstufe, dann aufpolstern, bis das Ziel für `lektion` oder `meilenstein` erreicht ist) und hängt sie an `heft_sudokus.jsonl` an. Übersicht gegen den Bestand, Prüfungen, Abgleich mit echten Lösezeiten aus `heft/zeiten.csv`. |
+| `heft_bewertung.py` | Messwerte „Wie fühlt es sich an?“, bezogen auf die bis dahin gelehrten Techniken: `bewerte(puzzle, stufe)` und `wohlfuehl`. |
+| `heft_generator.py` | Erzeugung für `creator_heft.ipynb` (`ziel`, `erfuellt`, `aufpolstern`, `erzeuge`), parallel mit `multiprocessing`. |
 | `heft_logik.py` | Protokolliert Lösungswege (`step_trace`) und erklärt jeden Schritt zeichenbar (Zelle, Einheit, sperrende Ziffern …). Pflichtprüfung: Die Erklärung stimmt mit der Engine überein. |
 | `book_data.py` | Exportiert Lektionen, Meilensteine und Hinweise als JSON nach `heft/daten/`. Bereits erzeugte Dateien bleiben eingefroren (neu nur mit `python book_data.py L3`). Prüft alles und lässt kein Sudoku doppelt zu. |
 | `heft/` | Das DIN-A5-Lernheft in Typst (siehe unten). `bausteine.typ` enthält die Seiten für Lektion, Meilenstein, Hinweise und Lösungen; `lektionen/NN-*.typ` enthalten nur noch die Texte (`daten`, `texte`); `meilensteine.typ` die Meilenstein-Texte. |
@@ -32,6 +35,15 @@
    - Entscheidend ist, *wie viele Züge gerade möglich sind* und *welche Technik* gebraucht wird. Die Zahl der Vorgaben allein sagt wenig.
    - Einsteiger-Aufgaben brauchen deshalb viele Vorgaben und viele gleichzeitig mögliche Züge.
    - Zuerst kommt der leichteste Einer (letzte Lücke, versteckter Einer im Block), erst später Zeile/Spalte und der nackte Einer.
+   - Messwerte in `heft_bewertung.bewerte`:
+     - sichtbare Einer im Schnitt der ersten 25 Schritte;
+     - Engpässe mit nur einem sichtbaren Zug;
+     - **Durststrecke**: die längste Folge mit nur 1–2 sichtbaren Einern;
+     - **Streichkette**: wie oft man hintereinander streichen muss, bevor wieder ein Einer kommt;
+     - wie oft und wie früh die neue Technik nötig ist;
+     - **Fundstellen** und **Freischaltung** für Streich-Techniken.
+
+     Daraus entsteht der **Wohlfühlwert**. `creator_heft.ipynb` erzeugt damit gezielt Sudokus; die Ziele stehen in `heft_generator.ziel()`.
    - Deshalb wählt `book_data.py` ganze Sudokus nach `heft_logik.mensch_wert` aus: wie viele Züge mit den *bisher gelehrten* Einern im Schnitt sofort sichtbar sind (Lektion ≥ 8, Meilenstein ≥ 6). „Formal lösbar“ (`needed_stage`) reicht nicht. Das alte L3-Sudoku war formal lösbar, aber für den Nutzer zu zäh.
 
 ## Aufbau einer Lektion
@@ -73,6 +85,7 @@
 - **Schrift:** Ubuntu, Ersatz DejaVu Sans (`schrift` in `heft/vorlage.typ`).
 - **Bauen:**
   ```
+  # bei Bedarf zuerst creator_heft.ipynb ausführen (neue Sudokus -> heft_sudokus.jsonl)
   python book_data.py
   typst compile heft/main.typ heft/build/heft.pdf
   typst compile --format png --ppi 110 heft/main.typ "heft/build/seite-{p}.png"   # Vorschau-Bilder
@@ -103,7 +116,8 @@ Entscheidungen des Nutzers:
 |---|---|---|
 | 0 | Vorlage, `sudoku.typ`, Datenexport, Lektion 1 „Die letzte Lücke“ | erledigt am 04.12.2026, vom Nutzer für gut befunden |
 | 1 | Ausbau (Erklär-Logik, Lektionsregister, Bausteine, Inhaltsverzeichnis, Hinweise, SW-Farben) und Kapitel 1: L2–L5, Meilensteine M1–M2 | umgesetzt am 04.12.2026; Korrekturrunde nach Feedback zu S. 1–17 (leichtere Sudokus, klarere Fragen, Lösungen nach jeder Lektion, Bonus-Sudoku; 51 Seiten), wartet auf Feedback |
-| 2 | Kapitel 2 „Notizen machen“: L6–L10, M3–M4 | offen |
+| 1b | `creator_heft.ipynb`, `heft_bewertung.py`, `heft_generator.py`, `heft_sudokus.jsonl` (Probelauf: 49 Sudokus, Stufen 0–8) | umgesetzt am 04.12.2026 |
+| 2 | Kapitel 2 „Notizen machen“: L6–L10, M3–M4, mit Sudokus aus `heft_sudokus.jsonl` | offen |
 | 3 | Kapitel 3 und 4 „Dreier und Fische“, „Flügel“: L11–L16, M5–M6 | offen |
 | 4 | Kapitel 5 und 6 „Für Profis“, „Ketten“: L17–L21, M7–M8, Urkunde | offen |
 | 5 | Druckfertig: Umschlag, Korrektur, Probedruck, Druckerei | offen |

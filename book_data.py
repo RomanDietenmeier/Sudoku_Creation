@@ -22,6 +22,8 @@ import random
 import sys
 from pathlib import Path
 
+import heft_bewertung as B
+import heft_generator as G
 import heft_logik as H
 import sudoku_engine as E
 from heft_logik import cell_name, names, unit_cells, unit_word
@@ -29,6 +31,7 @@ from heft_logik import cell_name, names, unit_cells, unit_word
 HERE = Path(__file__).resolve().parent
 CURRICULUM = HERE / "curriculum_sudokus.jsonl"
 LEVELS_FILE = HERE / "level_sudokus.jsonl"
+HEFT_FILE = HERE / "heft_sudokus.jsonl"  # gezielt erzeugt von creator_heft.ipynb
 DATEN = HERE / "heft" / "daten"
 
 LETTERS = "ABCDEFGHI"
@@ -78,6 +81,14 @@ def levels(level, hardest=None):
         for s in _cache["lev"]
         if s["target_level"] == level and (hardest is None or s["hardest"] == hardest)
     ]
+    return sorted(rows, key=lambda s: s["puzzle"])
+
+
+def heft_sudokus(stage, zweck=None):
+    """Sudokus aus heft_sudokus.jsonl (creator_heft.ipynb) – fehlt die Datei, eben keine."""
+    if "heft" not in _cache:
+        _cache["heft"] = _read_jsonl(HEFT_FILE) if HEFT_FILE.exists() else []
+    rows = [s for s in _cache["heft"] if s["stage"] == stage and (zweck is None or s["zweck"] == zweck)]
     return sorted(rows, key=lambda s: s["puzzle"])
 
 
@@ -155,19 +166,36 @@ def wert(puzzle, stage):
     return _wert_cache[puzzle, stage]
 
 
+_bewertung_cache = {}
+
+
+def bewertung(puzzle, stage):
+    if (puzzle, stage) not in _bewertung_cache:
+        _bewertung_cache[puzzle, stage] = B.bewerte(puzzle, stage)
+    return _bewertung_cache[puzzle, stage]
+
+
 def leichtigkeit(puzzle, stage):
-    """Sortierschlüssel: kleiner = fühlt sich leichter an (viele sichtbare Züge, wenig Engpässe, wenig Lücken)."""
+    """Sortierschlüssel: kleiner = fühlt sich leichter an.
+    Stufen 0–4: viele sichtbare Züge, wenig Engpässe, wenig Lücken (so wurde Kapitel 1 ausgewählt).
+    Ab Stufe 5: Wohlfühlwert aus heft_bewertung (berücksichtigt auch Streichketten und Fundstellen)."""
+    if stage >= 5:
+        b = bewertung(puzzle, stage)
+        return (-b["wohlfuehl"], b["luecken"], puzzle)
     schnitt, engpaesse, luecken = wert(puzzle, stage)
     return (-schnitt, engpaesse, luecken, puzzle)
 
 
 def leicht_pool(stage):
-    """Alle Sudokus, deren schwerste Technik genau `stage` ist: Curriculum (Intro, Practice) und Levels."""
+    """Alle Sudokus, deren schwerste Technik genau `stage` ist: Curriculum (Intro, Practice), Levels und
+    die gezielt erzeugten Lektions-Sudokus aus heft_sudokus.jsonl."""
     technique = E.LADDER[stage][0]
     pool = {s["puzzle"]: s for v in ("intro", "practice") for s in curriculum(stage, v)}
     for level in ("Beginner", "Easy", "Medium"):
         for s in levels(level, technique):
             pool.setdefault(s["puzzle"], s)
+    for s in heft_sudokus(stage, "lektion"):
+        pool.setdefault(s["puzzle"], s)
     return [pool[p] for p in sorted(pool)]
 
 
@@ -177,6 +205,10 @@ def waehle_leichte_sudokus(stage, used, n=1):
     for s in sorted(frei(leicht_pool(stage), used), key=lambda s: leichtigkeit(s["puzzle"], stage)):
         if len(out) == n:
             break
+        if s.get("rohling") in used or any(s.get("rohling") == o["puzzle"] or o.get("rohling") == s["puzzle"] for o in out):
+            continue  # aufgepolstert aus einem schon benutzten Sudoku: gleiches Lösungsgitter
+        if stage >= 5 and not G.erfuellt(bewertung(s["puzzle"], stage), G.ziel(stage, "lektion")):
+            continue  # ab Kapitel 2 zählt das ganze Lektions-Ziel, nicht nur der Wohlfühlwert
         if E.needed_stage(s["puzzle"]) == stage and E.count_solutions(s["puzzle"]) == 1:
             out.append(s)
     assert len(out) == n, f"Stufe {stage}: nur {len(out)} leichte Sudokus frei"
@@ -197,10 +229,12 @@ def sudoku_eintrag(s, label, stage):
 def ganze_sudokus(nr, stage, used):
     """Ganzes Sudoku und Bonus-Sudoku einer Lektion: die zwei, die sich am leichtesten anfühlen."""
     sudoku, bonus = waehle_leichte_sudokus(stage, used, 2)
+    # auch den Rohling eines aufgepolsterten Sudokus sperren, damit sein Lösungsgitter nicht noch einmal vorkommt
+    rohlinge = {s["rohling"] for s in (sudoku, bonus) if s.get("rohling")}
     return (
         sudoku_eintrag(sudoku, f"l{nr:02d}-sudoku", stage),
         sudoku_eintrag(bonus, f"l{nr:02d}-bonus", stage),
-        {sudoku["puzzle"], bonus["puzzle"]},
+        {sudoku["puzzle"], bonus["puzzle"]} | rohlinge,
     )
 
 
@@ -571,6 +605,9 @@ def _quelle(spec):
     if kind == "level":
         level, hardest = args
         return [dict(s, technique=s["hardest"]) for s in levels(level, hardest)]
+    if kind == "heft":  # ("heft", stufe, zweck): gezielt erzeugt von creator_heft.ipynb
+        stage, zweck = args
+        return heft_sudokus(stage, zweck)
     stage, variant = args
     return curriculum(stage, variant)
 
@@ -695,7 +732,9 @@ def pruefe_lektion(d):
     assert len(d["aufgaben"]) == 4
     for s in (d["sudoku"], d["bonus"]):
         pruefe_sudoku(s, stage_genau=d["stage"])
-        if d["stage"] >= 2:  # nicht nur formal lösbar, sondern auch menschlich gut zu finden
+        if d["stage"] >= 5:  # ab Kapitel 2: das Lektions-Ziel aus heft_generator (inkl. Streichkette)
+            assert G.erfuellt(bewertung(s["values"], d["stage"]), G.ziel(d["stage"], "lektion")), (s["label"], "zu zäh")
+        elif d["stage"] >= 2:  # nicht nur formal lösbar, sondern auch menschlich gut zu finden
             schnitt = wert(s["values"], d["stage"])[0]
             assert schnitt >= ZIEL_LEKTION, (s["label"], "zu wenig sichtbare Züge", schnitt)
 

@@ -45,6 +45,23 @@ Der Nutzer war begeistert, hatte aber sechs Anmerkungen:
 
   Nach jedem Meilenstein folgen eine Hinweis-Seite und eine Lösungsseite. Die Anhänge hinten sind entfallen. Das Heft hat jetzt 51 Seiten.
 
+## Creator fürs Heft (04.12.2026)
+- Neu: `creator_heft.ipynb`, `heft_bewertung.py`, `heft_generator.py` und `heft_sudokus.jsonl`. Die alten Notebooks und `.jsonl` bleiben unverändert.
+- Ein Rohling der Zielstufe wird mit Lösungsziffern aufgepolstert, bis das Ziel erreicht ist.
+  - **Lektion:**
+    - Stufen 2–4: im Schnitt ≥ 10 sichtbare Einer;
+    - ab Stufe 5: ≥ 8 sichtbare Einer;
+    - Durststrecke ≤ 2 (ab Stufe 5 ≤ 3), Streichkette ≤ 3;
+    - Technik 2–5× nötig (ab Stufe 8 mindestens 1×), erstmals vor 60 % des Wegs.
+  - **Meilenstein:** etwas fordernder.
+- `book_data.py`:
+  - nimmt die Lektions-Sudokus aus `heft_sudokus.jsonl` in die Auswahl auf;
+  - wählt ab Stufe 5 nach dem Wohlfühlwert und verlangt das volle Lektions-Ziel;
+  - sperrt auch den Rohling, damit kein Lösungsgitter doppelt vorkommt;
+  - Meilensteine können `("heft", stufe, "meilenstein")` als Quelle nutzen.
+- **Probelauf** (Stufen 0–8, je 3 + 3): 49 Sudokus in 78 s. Im Bestand erfüllen ab Stufe 4 kaum Sudokus das Lektions-Ziel, die neuen fast alle.
+- Für Phase 2 vor dem Bau von L6–L10: den vollen Lauf mit z. B. 20 + 20 pro Stufe 5–8 starten.
+
 ## Kontext
 Phase 0 ist fertig, und der Nutzer findet das Ergebnis „echt super“. Sie umfasst die Vorlage, die eigene Diagramm-Funktion `sudoku.typ`, den Datenexport `book_data.py` und Lektion 1 „Die letzte Lücke“. Jetzt soll das **vollständige Buch** entstehen.
 
