@@ -63,6 +63,7 @@ Danach sind sofort Sie dran. Theorie zum Auswendiglernen gibt es nicht.
   ..zeile("✎", farbe-aufgabe, "Aufgaben", [erst mit Hilfe, dann ohne, dann ein ganzes Sudoku.]),
   ..zeile("↺", farbe-erinnerung, "Zur Erinnerung", [eine Aufgabe aus einer früheren Lektion.]),
   ..zeile("★", farbe-tipp, "Tipp", [ein Kniff aus der Praxis.]),
+  ..zeile("✓", farbe-tipp, "Hinweise und Lösungen", [direkt nach jeder Lektion, dazu ein Bonus-Sudoku.]),
   ..zeile("★", farbe-meilenstein, "Meilenstein", [zehn gemischte Sudokus zum Festigen.]),
 )
 
@@ -92,8 +93,8 @@ Danach sind sofort Sie dran. Theorie zum Auswendiglernen gibt es nicht.
 )
 
 #v(2mm)
-*Festgefahren?* Hinten im Heft gibt es zu jedem ganzen Sudoku zwei *Hinweise* – erst wo, dann was.
-Danach kommen die *Lösungen*. Nicht spicken – erst nach dem Versuch!
+*Lösungen gleich dahinter:* Nach jeder Lektion folgen zwei *Hinweise* zum ganzen Sudoku – erst wo, dann was –
+und alle *Lösungen*. Erst umblättern, wenn Sie es versucht haben!
 
 #tipp[Ein weicher Bleistift und ein Radiergummi sind die besten Freunde jedes Sudoku-Fans.]
 
@@ -119,15 +120,3 @@ Danach kommen die *Lösungen*. Nicht spicken – erst nach dem Versuch!
 #lektion-seiten(l04.daten, l04.texte)
 #lektion-seiten(l05.daten, l05.texte)
 #meilenstein-seiten(ms(2), meilenstein-texte.at("2"), lektionen.map(l => (l.daten, l.texte)))
-
-// ---------------------------------------------------------------- Hinweise und Lösungen
-#hinweise-seiten(json("daten/hinweise.json"))
-
-#anhang("Lösungen")
-#loesungen-lektion(l01.daten, l01.texte)
-#loesungen-lektion(l02.daten, l02.texte)
-#loesungen-lektion(l03.daten, l03.texte)
-#loesungen-meilenstein(ms(1))
-#loesungen-lektion(l04.daten, l04.texte)
-#loesungen-lektion(l05.daten, l05.texte)
-#loesungen-meilenstein(ms(2))

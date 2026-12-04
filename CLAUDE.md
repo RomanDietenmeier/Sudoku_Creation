@@ -32,6 +32,7 @@
    - Entscheidend ist, *wie viele Züge gerade möglich sind* und *welche Technik* gebraucht wird. Die Zahl der Vorgaben allein sagt wenig.
    - Einsteiger-Aufgaben brauchen deshalb viele Vorgaben und viele gleichzeitig mögliche Züge.
    - Zuerst kommt der leichteste Einer (letzte Lücke, versteckter Einer im Block), erst später Zeile/Spalte und der nackte Einer.
+   - Deshalb wählt `book_data.py` ganze Sudokus nach `heft_logik.mensch_wert` aus: wie viele Züge mit den *bisher gelehrten* Einern im Schnitt sofort sichtbar sind (Lektion ≥ 8, Meilenstein ≥ 6). „Formal lösbar“ (`needed_stage`) reicht nicht. Das alte L3-Sudoku war formal lösbar, aber für den Nutzer zu zäh.
 
 ## Aufbau einer Lektion
 
@@ -43,8 +44,10 @@
 | **Jetzt Sie!** | 2 Diagramme mit Hilfe, dann 2 ohne Hilfe, jeweils mit Antwort-Kästchen |
 | **Ganzes Sudoku** | ein Sudoku aus dem Curriculum, groß genug zum Schreiben; „Geschafft? ☐“ und „Zeit: ___“ |
 | **Tipp** (grün, „★“) | ein Praxis-Kniff |
-| **Lösungen** | gesammelt hinten im Heft, mit Seitenverweis (`seite-von(<label>)`) |
+| **Hinweise und Lösungen** | direkt auf der Rückseite des ganzen Sudokus: 2 Hinweise (wo, dann was – auf dem Kopf), Antworten mit kurzem Warum, Lösungsgitter |
+| **Bonus-Sudoku** | „Noch eins?“ – ein weiteres leichtes Sudoku derselben Stufe, Lösung klein auf dem Kopf |
 
+- Eine Lektion hat **6 Seiten**: Idee und Beispiel · Aufwärmen · Jetzt Sie! · ganzes Sudoku · Hinweise und Lösungen · Bonus. Nach einem Meilenstein folgen eine Hinweis-Seite und eine Lösungsseite.
 - Jede Lektion beginnt auf einer **linken Seite** (`pagebreak(to: "even")`), damit sie aufgeschlagen als Doppelseite vor einem liegt.
 - **Maße:**
   - Seite: A5.
@@ -99,7 +102,7 @@ Entscheidungen des Nutzers:
 | Phase | Inhalt | Stand |
 |---|---|---|
 | 0 | Vorlage, `sudoku.typ`, Datenexport, Lektion 1 „Die letzte Lücke“ | erledigt am 04.12.2026, vom Nutzer für gut befunden |
-| 1 | Ausbau (Erklär-Logik, Lektionsregister, Bausteine, Inhaltsverzeichnis, Hinweise, SW-Farben) und Kapitel 1: L2–L5, Meilensteine M1–M2 | umgesetzt am 04.12.2026 (44 Seiten), wartet auf Feedback |
+| 1 | Ausbau (Erklär-Logik, Lektionsregister, Bausteine, Inhaltsverzeichnis, Hinweise, SW-Farben) und Kapitel 1: L2–L5, Meilensteine M1–M2 | umgesetzt am 04.12.2026; Korrekturrunde nach Feedback zu S. 1–17 (leichtere Sudokus, klarere Fragen, Lösungen nach jeder Lektion, Bonus-Sudoku; 51 Seiten), wartet auf Feedback |
 | 2 | Kapitel 2 „Notizen machen“: L6–L10, M3–M4 | offen |
 | 3 | Kapitel 3 und 4 „Dreier und Fische“, „Flügel“: L11–L16, M5–M6 | offen |
 | 4 | Kapitel 5 und 6 „Für Profis“, „Ketten“: L17–L21, M7–M8, Urkunde | offen |
@@ -109,7 +112,7 @@ Entscheidungen des Nutzers:
 - **Interleaving:** In Meilensteinen braucht das nächste Sudoku möglichst eine andere schwerste Technik als das vorige.
 - **Verteilte Wiederholung:** Jede Lektion hat eine Aufgabe „Zur Erinnerung“, und in den Meilensteinen wiederholen etwa 4 von 10 Sudokus ältere Techniken.
 - **Selbsterklärung:** Jedes Beispiel stellt eine Warum-Frage.
-- **Desirable difficulties:** Ein Hinweis-Teil gibt zuerst nur an, *wo* man schauen soll, dann *was* man dort findet. Erst danach kommt die Lösung.
+- **Desirable difficulties:** Die Hinweise nach jeder Lektion geben zuerst nur an, *wo* man schauen soll, dann *was* man dort findet. Erst danach kommt die Lösung.
 - **Lehrreihenfolge = `LADDER`-Reihenfolge**, damit kein Sudoku eine noch nicht gelehrte Technik braucht.
 
 ## Quellen

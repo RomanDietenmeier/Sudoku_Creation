@@ -40,13 +40,22 @@
   ))),
 ))
 
+// Kurze Frage unter einer Aufgabenkarte: beim versteckten Einer "Die *4* in Block 9",
+// sonst der Text aus den Daten; ohne Hilfe steht keine Frage darunter (sie steht über den Karten)
+#let _kartenfrage(t) = {
+  let p = t.at("pruef", default: none)
+  if t.at("frage", default: "ohne Hilfe") == "ohne Hilfe" { none } else if p != none and p.art == "versteckt" [
+    Die #text(weight: "bold", size: 10pt, str(p.digit)) in #einheit-wort(p.unit)
+  ] else { t.frage }
+}
+
 // Aufgabenkarte: Diagramm, darunter Nummer, kurze Frage und Antwortkästchen
 #let karte(marke, t) = {
   let breite = t.diagram.groesse * 1mm
   stack(
     spacing: 2mm,
     diagramm(t.diagram),
-    box(width: breite)[#marke #h(1mm) #text(size: 8.5pt, t.frage) #h(1fr) Antwort: #antwort],
+    box(width: breite)[#marke #h(1mm) #text(size: 8.5pt, _kartenfrage(t)) #h(1fr) Antwort: #antwort],
     ..if t.at("ziffernleiste", default: false) { (ziffernleiste,) } else { () },
   )
 }
@@ -56,6 +65,67 @@
   column-gutter: 8mm,
   ..tasks.zip(marken).map(((t, m)) => karte(m, t)),
 ))
+
+// ---------------------------------------------------------------- Hinweise und Lösungen
+
+// Kopf der Lösungsseiten (nach jeder Lektion und jedem Meilenstein)
+#let loesungs-kopf(titel) = block(above: 0.4em, below: 0.9em)[
+  #abzeichen("✓", farbe-tipp) #h(2pt) #text(size: 13pt, weight: "bold", fill: farbe-tipp, titel)
+]
+
+// Zwei Hinweise zu einem ganzen Sudoku: erst wo, dann was (auf dem Kopf)
+#let hinweis-kasten(hw, titel: "Festgefahren beim ganzen Sudoku?") = kasten("?", titel, farbe-idee)[
+  Lesen Sie zuerst nur *Hinweis 1*. Hilft das nicht, drehen Sie das Heft.
+  #v(1mm)
+  *Hinweis 1:* #hw.ort
+  #v(1mm)
+  #rotate(180deg, reflow: true, text(fill: luma(60))[*Hinweis 2:* #hw.was])
+]
+
+// Einheitsart des Feldes, ohne Nummer: Man muss nichts abzählen
+#let _einheit-art(u) = (r: "in der Zeile", c: "in der Spalte", b: "im Block").at(u.first())
+
+// Antwort in Klartext: fett die Antwort, dahinter kurz das Warum
+#let antwort-satz(w) = {
+  let p = w.pruef
+  let a = text(weight: "bold", fill: farbe-aufgabe, str(w.antwort))
+  if p.art == "streifen" [#a – nur sie fehlte noch.] else if p.art == "letzte_luecke" [
+    #a – #_einheit-art(p.unit) des gelben Feldes fehlte nur noch die #p.digit.
+  ] else if p.art == "versteckt" [
+    #a – nur dort hat die #p.digit #_einheit-art(p.unit) noch Platz.
+  ] else if p.art == "nackt" [
+    #a – nur sie passt noch ins Feld.
+  ]
+}
+
+#let _antwortliste(titel, lab, items, marke) = block(breakable: false, below: 3mm)[
+  #text(weight: "bold", fill: farbe-aufgabe, titel)
+  #if lab != none { text(size: 8.5pt, fill: luma(110))[(Seite #seite-von(lab))] }
+  #v(0.5mm)
+  #grid(
+    columns: (5mm, 1fr),
+    row-gutter: 1.8mm,
+    ..items.enumerate().map(((n, w)) => (marke(n), text(size: 9pt, antwort-satz(w)))).flatten(),
+  )
+]
+
+#let loesungen-lektion(d) = {
+  let nr = d.nr
+  let klein(n) = text(weight: "bold", fill: farbe-aufgabe, "abcdefghij".at(n) + ")")
+  let zahl(n) = text(weight: "bold", fill: farbe-aufgabe, str(n + 1) + ")")
+  _antwortliste("Aufwärmen", lname(nr, "aufwaermen"), d.aufwaermen.items, klein)
+  _antwortliste("Jetzt Sie!", lname(nr, "aufgaben"), d.aufgaben, zahl)
+  if d.at("erinnerung", default: none) != none {
+    _antwortliste("Zur Erinnerung", lname(nr, "aufwaermen"), (d.erinnerung,), n => text(fill: farbe-erinnerung, "↺"))
+  }
+  v(1fr)
+  align(center, stack(
+    spacing: 1.5mm,
+    text(weight: "bold", fill: farbe-aufgabe)[Lösung des ganzen Sudokus von Seite #seite-von(d.sudoku.label)],
+    text(size: 8.5pt, fill: luma(110))[Farbig: die Zahlen, die Sie eingetragen haben.],
+    sudoku(d.sudoku.solution, size: 58mm, placed: _luecken(d.sudoku.values)),
+  ))
+}
 
 // ---------------------------------------------------------------- Lektion
 
@@ -180,8 +250,30 @@
   v(3mm)
   align(center, sudoku(s.values, size: 108mm))
   v(1fr)
-  tipp[#t.sudoku-tipp Hinweise zu diesem Sudoku: Seite #seite-von("h-" + s.label).]
+  tipp[#t.sudoku-tipp Zwei Hinweise und die Lösung stehen auf der Rückseite.]
   [Geschafft? #haken #h(1fr) Zeit: #zeitlinie()]
+
+  // ---- linke Seite (Rückseite des Sudokus): Hinweise und Lösungen
+  pagebreak()
+  _seite-pruefen(nr, "Lösungen", false)
+  [#loesungs-kopf[Hinweise und Lösungen] #label(lname(nr, "loesungen"))]
+  hinweis-kasten(s.hinweis)
+  loesungen-lektion(d)
+
+  // ---- rechte Seite: Bonus-Sudoku, Lösung auf dem Kopf
+  pagebreak()
+  let b = d.bonus
+  _seite-pruefen(nr, "Bonus-Sudoku", true)
+  [#aufgabe("Noch eins?", unterzeile: [Ein Bonus-Sudoku zum Festigen. Die Lösung steht unten – auf dem Kopf.]) #label(b.label)]
+  align(center, sudoku(b.values, size: 100mm))
+  v(2mm)
+  [Geschafft? #haken #h(1fr) Zeit: #zeitlinie()]
+  v(1fr)
+  align(center, rotate(180deg, reflow: true, stack(
+    spacing: 1.5mm,
+    text(size: 7.5pt, fill: luma(110))[Lösung des Bonus-Sudokus],
+    sudoku(b.solution, size: 34mm, placed: _luecken(b.values)),
+  )))
 }
 
 // ---------------------------------------------------------------- Spickzettel und Meilenstein
@@ -216,13 +308,40 @@
   align(center, sudoku(s.values, size: groesse))
 }
 
+// Hinweise und Lösungen direkt nach einem Meilenstein: links die Hinweise, rechts die Lösungen
+#let loesungen-meilenstein(m) = {
+  [#loesungs-kopf[Hinweise zu Meilenstein #m.nr] #label("m" + str(m.nr) + "-loesungen")]
+  [Lesen Sie zuerst nur *Hinweis 1*. Hilft das nicht, drehen Sie das Heft: *Hinweis 2* steht auf dem Kopf.]
+  v(2mm)
+  for (k, s) in m.sudokus.enumerate() {
+    block(breakable: false, below: 2.6mm)[
+      #text(weight: "bold", fill: farbe-meilenstein)[Sudoku #(k + 1)]
+      #text(size: 8pt, fill: luma(110))[(Seite #seite-von(s.label))] \
+      #text(size: 9pt)[*1.* #s.hinweis.ort] \
+      #rotate(180deg, reflow: true, text(size: 9pt, fill: luma(60))[*2.* #s.hinweis.was])
+    ]
+  }
+  pagebreak(weak: true)
+  loesungs-kopf[Lösungen zu Meilenstein #m.nr]
+  grid(
+    columns: 3,
+    column-gutter: 4mm,
+    row-gutter: 4mm,
+    ..m.sudokus.enumerate().map(((k, s)) => block(breakable: false, stack(
+      spacing: 1mm,
+      text(size: 8pt)[Sudoku #(k + 1) (S. #seite-von(s.label))],
+      sudoku(s.solution, size: 35mm, placed: _luecken(s.values)),
+    ))),
+  )
+}
+
 #let meilenstein-seiten(m, t, spick) = {
   meilenstein-kopf(m.nr, t.titel, t.unterzeile)
   t.einleitung
   v(3mm)
   spickzettel(spick)
   v(1fr)
-  tipp[Die Sudokus werden nach hinten schwerer. Zwischendurch kommt immer wieder ein leichteres zur Wiederholung. Hinweise: ab Seite #seite-von("h-" + m.sudokus.first().label).]
+  tipp[Die Sudokus werden nach hinten schwerer. Zwischendurch kommt immer wieder ein leichteres zur Wiederholung. Hinweise und Lösungen: ab Seite #seite-von("m" + str(m.nr) + "-loesungen").]
   let pro-seite = if m.bis_stufe <= 4 { 2 } else { 1 }
   let groesse = if pro-seite == 2 { 72mm } else { 108mm }
   for (k, s) in m.sudokus.enumerate() {
@@ -236,57 +355,6 @@
     radius: 4pt,
     text(weight: "bold", fill: farbe-meilenstein)[★ Meilenstein #m.nr geschafft! ★ #h(3mm) #haken],
   ))
+  pagebreak()
+  loesungen-meilenstein(m)
 }
-
-// ---------------------------------------------------------------- Hinweise
-
-#let hinweise-seiten(liste) = {
-  anhang("Hinweise")
-  [Festgefahren? Lesen Sie zuerst nur *Hinweis 1* – er sagt, *wo* es weitergeht.
-    Hilft das nicht, drehen Sie das Heft: *Hinweis 2* steht auf dem Kopf und verrät, *was* dort passiert.]
-  v(2mm)
-  for e in liste {
-    block(breakable: false, below: 3mm)[
-      #text(weight: "bold", fill: akzent)[#e.titel] #text(size: 8pt, fill: luma(110))[(Seite #seite-von(e.label))]
-      #label("h-" + e.label) \
-      #text(size: 9pt)[*1.* #e.ort] \
-      #rotate(180deg, reflow: true, text(size: 9pt, fill: luma(70))[*2.* #e.was])
-    ]
-  }
-}
-
-// ---------------------------------------------------------------- Lösungen
-
-#let _antworten(items, marke) = items.enumerate().map(((n, w)) => marke(n) + " " + w.loesung).join(" · ")
-
-#let loesungen-lektion(d, t) = block(breakable: false, below: 5mm)[
-  #text(size: 10.5pt, weight: "bold", fill: akzent)[Lektion #d.nr · #t.titel]
-  #v(1mm)
-  #grid(
-    columns: (1fr, 38mm),
-    column-gutter: 4mm,
-    text(size: 9pt)[
-      *Aufwärmen* (S. #seite-von(lname(d.nr, "aufwaermen"))):
-      #_antworten(d.aufwaermen.items, n => "abcdefghij".at(n) + ")") \
-      *Jetzt Sie!* (S. #seite-von(lname(d.nr, "aufgaben"))):
-      #_antworten(d.aufgaben, n => str(n + 1) + ")") \
-      #if d.at("erinnerung", default: none) != none [*Zur Erinnerung:* #d.erinnerung.loesung \ ]
-      *Ganzes Sudoku* (S. #seite-von(d.sudoku.label)): rechts, eingetragene Zahlen farbig.
-    ],
-    sudoku(d.sudoku.solution, size: 38mm, placed: _luecken(d.sudoku.values)),
-  )
-]
-
-#let loesungen-meilenstein(m) = block(below: 5mm)[
-  #block(sticky: true, below: 2mm, text(size: 10.5pt, weight: "bold", fill: farbe-meilenstein)[Meilenstein #m.nr])
-  #grid(
-    columns: 3,
-    column-gutter: 4mm,
-    row-gutter: 4mm,
-    ..m.sudokus.enumerate().map(((k, s)) => block(breakable: false, stack(
-      spacing: 1mm,
-      text(size: 8pt)[Sudoku #(k + 1) (S. #seite-von(s.label))],
-      sudoku(s.solution, size: 35mm, placed: _luecken(s.values)),
-    ))),
-  )
-]

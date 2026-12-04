@@ -19,7 +19,7 @@
     Bleibt nur ein Feld übrig – dort steht sie.
   ],
   beispiel: b => [
-    Wohin mit der #b.digit in #b.unit_word? Die eingekreisten Zahlen sperren mit ihren Pfeilen
+    Wohin mit der #b.digit #einheit-im(b.unit_word)? Die eingekreisten Zahlen sperren mit ihren Pfeilen
     #b.gesperrt der #b.frei freien Felder (✗). Übrig bleibt nur das Feld mit dem Fragezeichen.
   ],
   warum: _warum,
@@ -29,7 +29,7 @@
   ],
   aufwaermen: [Wo steht die gesuchte Zahl im gelben Block? Die Pfeile zeigen, wo sie nicht hin kann. Antworten Sie mit dem Buchstaben.],
   jetzt-sie: [Wo steht die Zahl im gelben Block? Grau: brauchen Sie gerade nicht.],
-  ohne-hilfe: [*Jetzt ohne Hilfe:* Nur noch der Block ist markiert.],
+  ohne-hilfe: [*Jetzt ohne Hilfe:* Wo steht die Zahl im gelben Block?],
   sudoku-titel: "Ein echtes Einsteiger-Sudoku",
   sudoku-text: s => [
     #s.gaps Lücken. Wechseln Sie zwischen „Welche Zahl fehlt?“ und „Wo kann die Zahl hin?“.

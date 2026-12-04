@@ -175,5 +175,13 @@
   "Zeile " + m.captures.at(0) + ", Spalte " + m.captures.at(1)
 }
 
+// Einheit "b9" -> "Block 9", "r3" -> "Zeile 3", "c4" -> "Spalte 4"
+#let einheit-wort(u) = (r: "Zeile ", c: "Spalte ", b: "Block ").at(u.first()) + u.slice(1)
+
+// "Block 5" -> "im gelb hervorgehobenen Block 5", "Zeile 3" -> "in der gelb hervorgehobenen Zeile 3"
+#let einheit-im(wort) = if wort.starts-with("Block") { "im gelb hervorgehobenen " + wort } else {
+  "in der gelb hervorgehobenen " + wort
+}
+
 // Seitenzahl eines Labels, für Rückverweise
 #let seite-von(lab) = context counter(page).at(if type(lab) == str { label(lab) } else { lab }).first()

@@ -25,6 +25,26 @@ Feedback des Nutzers: „Das Heft wie es gerade ist, ist echt super.“
 - `sudoku.typ`: Ringe, ✗, Rahmen um das Antwortfeld, SW-taugliche Farben, Schwarzweiß-Probe mit `--input sw=1`.
 - Lektion 1 ins neue Schema übernommen (gleiche Sudokus), dazu L2–L5, M1, M2. Das Buch hat jetzt 44 Seiten.
 
+### Korrekturrunde nach Feedback zu S. 1–17 (04.12.2026)
+Der Nutzer war begeistert, hatte aber sechs Anmerkungen:
+- **S. 17 zu schwer:** Das alte L3-Sudoku war formal nur mit Block-Einern lösbar, hatte aber 49 Lücken und im Schnitt nur etwa 5 sichtbare Züge, an einer Stelle sogar nur einen.
+  - Neu: `heft_logik.mensch_wert`, also sichtbare Züge pro Schritt mit den gelehrten Einern (nach Pelánek).
+  - Ganze Sudokus in Lektionen brauchen ab Stufe 2 im Schnitt mindestens 8 sichtbare Züge (`ZIEL_LEKTION`), Meilenstein-Sudokus mindestens 6 (`ZIEL_MEILENSTEIN`). Meilensteine sind danach sortiert.
+  - L3, L4 und L5 haben neue ganze Sudokus (`--neues-sudoku`, die Quizze blieben gleich). M1 und M2 wurden neu erzeugt.
+- **Klarere Fragen „ohne Hilfe“:** „Welche Zahl gehört in das kräftig gelbe Feld?“ und „Wo steht die Zahl im gelben Block?“; dazu fette Ziffer in „Die **4** in Block 9“ und „im gelb hervorgehobenen Block 5“.
+- **Lösungen direkt nach jeder Lektion**, mit kurzem Warum statt „(Zeile 5)“. Eine Lektion hat jetzt 6 Seiten:
+
+  | Seite | Inhalt |
+  |---|---|
+  | 1 L | Idee, Beispiel |
+  | 2 R | Aufwärmen |
+  | 3 L | Jetzt Sie! |
+  | 4 R | ganzes Sudoku |
+  | 5 L | Hinweise und Lösungen (Rückseite des Sudokus) |
+  | 6 R | Bonus-Sudoku, die Lösung steht auf dem Kopf |
+
+  Nach jedem Meilenstein folgen eine Hinweis-Seite und eine Lösungsseite. Die Anhänge hinten sind entfallen. Das Heft hat jetzt 51 Seiten.
+
 ## Kontext
 Phase 0 ist fertig, und der Nutzer findet das Ergebnis „echt super“. Sie umfasst die Vorlage, die eigene Diagramm-Funktion `sudoku.typ`, den Datenexport `book_data.py` und Lektion 1 „Die letzte Lücke“. Jetzt soll das **vollständige Buch** entstehen.
 
@@ -45,7 +65,7 @@ Phase 0 ist fertig, und der Nutzer findet das Ergebnis „echt super“. Sie umf
 - **Selbsterklärung**: Lernende erklären von sich aus kaum. Eine kurze Frage im Beispiel („Warum nicht die 3?“) hilft, besonders zusammen mit Fading.
   → Jedes Beispiel bekommt eine Warum-Frage. Fading bleibt: erst mit Hilfe, dann ohne Hilfe.
 - **Desirable difficulties** (Bjork): Etwas Anstrengung fördert das Lernen. Stufenweise Hinweise statt sofortiger Lösung halten die Anstrengung produktiv. Lern-Apps wie Sudoku Still sagen erst, *wo* man schauen soll.
-  → Hinten im Buch gibt es einen eigenen **Hinweis-Teil** vor dem Lösungsteil.
+  → Direkt nach jeder Lektion und jedem Meilenstein stehen zwei Hinweise pro ganzem Sudoku, danach die Lösungen.
 - **Kandidaten-Notation**: Volle Notation ist nötig, um Muster wie Paare zu erkennen. Die Snyder-Notation (nur Zweier im Block) ist eine verbreitete Abkürzung.
   → Eine eigene Lektion „Kandidaten notieren“ mit voller Notation; Snyder kommt nur als Tipp für Fortgeschrittene.
 - **Technik-Reihenfolge**: Quellen wie SudokuWiki und HoDoKu bestätigen grob den Weg Einer → Schnittmengen → Paare und Dreier → Fische und Flügel → Färben und Ketten. Das passt zur Reihenfolge von `LADDER`.
@@ -76,12 +96,10 @@ Die Bestände reichen. Jede Stufe hat 100 Intro- und 100 Practice-Sudokus. `leve
 |---|---|
 | Titel, Besitzerseite, Anleitung, Inhaltsverzeichnis | 6 |
 | 6 Kapitel-Titelseiten | 6 |
-| 21 Lektionen à 4 Seiten (Kandidaten-Lektionen teils 6) | ~90 |
-| M1–M2: Spickzettel + 2 Sudokus pro Seite (ohne Notizen) | 2 × 6 |
-| M3–M8: Spickzettel + 1 Sudoku pro Seite (108 mm, Platz für Kandidaten) | 6 × 11 |
-| Hinweise | ~8 |
-| Lösungen: Antworten und ~100 Lösungsgitter, 6 pro Seite | ~25 |
-| **Summe** | **~210** |
+| 21 Lektionen à 6 Seiten (inkl. Hinweise/Lösungen und Bonus-Sudoku) | ~126 |
+| M1–M2: Spickzettel + 2 Sudokus pro Seite + Hinweise + Lösungen | 2 × 8 |
+| M3–M8: Spickzettel + 1 Sudoku pro Seite + Hinweise + Lösungen | 6 × 14 |
+| **Summe** | **~238** (Lösungen stehen direkt nach jeder Lektion bzw. jedem Meilenstein) |
 
 ## Lektionstypen (das Muster aus L1, nach Technikfamilie abgewandelt)
 
@@ -109,7 +127,7 @@ Die Bestände reichen. Jede Stufe hat 100 Intro- und 100 Practice-Sudokus. `leve
 
 **Meilenstein (M1–M8):**
 - 1 Seite **Spickzettel**: alle bisherigen Techniken als Mini-Bild mit einem Satz.
-- 10 Sudokus, aufsteigend nach `second_rating`. Etwa 6 brauchen die neuen Techniken, etwa 4 wiederholen ältere. Zwei aufeinanderfolgende Sudokus sollen möglichst nicht dieselbe schwerste Technik brauchen.
+- 10 Sudokus, aufsteigend nach `mensch_wert` (sichtbare Züge), mindestens `ZIEL_MEILENSTEIN`. Etwa 6 brauchen die neuen Techniken, etwa 4 wiederholen ältere. Zwei aufeinanderfolgende Sudokus sollen möglichst nicht dieselbe schwerste Technik brauchen.
 - Pro Sudoku ein Kästchen „Geschafft?“, die Zeit und die Technik-Stufe als Sterne. Am Ende „Meilenstein geschafft!“.
 
 **Hinweis-Teil:** Zu jedem ganzen Sudoku gibt es zwei Stufen.

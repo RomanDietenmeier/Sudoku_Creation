@@ -23,7 +23,7 @@
   tipp: [Gehen Sie die Blöcke der Reihe nach durch – wie beim Lesen.],
   aufwaermen: [Welche Zahl fehlt im Block? Schreiben Sie sie direkt in die Lücke.],
   jetzt-sie: [Welche Zahl gehört in das kräftig gelbe Feld? Schauen Sie auf den Block.],
-  ohne-hilfe: [*Jetzt ohne Hilfe:* Welcher Block ist schon fast voll?],
+  ohne-hilfe: [*Jetzt ohne Hilfe:* Welche Zahl gehört in das kräftig gelbe Feld?],
   sudoku-titel: "Zeilen, Spalten und Blöcke",
   sudoku-text: s => [
     #s.gaps Lücken. Jetzt gilt alles zusammen: die letzte Lücke in einer Zeile, einer Spalte *oder* einem Block.

@@ -168,3 +168,58 @@ def hardest_first_step(puzzle, stage):
     assert solved, "Sudoku mit dieser Stufe nicht lösbar"
     hardest = max(E.STAGE_OF[s["technique"]] for s in steps)
     return next(s for s in steps if E.STAGE_OF[s["technique"]] == hardest)
+
+
+# ---------------------------------------------------------------- Wie leicht fühlt es sich an?
+
+# Einer-Techniken (Stufen 0–4), mit denen ein Mensch ohne Notizen ein Feld füllt
+_EINER = ("full_house_line", "full_house_box", "hidden_single_box", "hidden_single_line", "naked_single")
+
+
+def _fuellbare_felder(grid, cand, keys):
+    """Felder, die mit den Einer-Techniken `keys` gerade sofort gefüllt werden können."""
+    felder = set()
+    for key, units in (("full_house_line", E.LINES), ("full_house_box", E.BOXES)):
+        if key in keys:
+            for u in units:
+                leer = [i for i in u if not grid[i]]
+                if len(leer) == 1:
+                    felder.add(leer[0])
+    for key, units in (("hidden_single_box", E.BOXES), ("hidden_single_line", E.LINES)):
+        if key in keys:
+            for u in units:
+                for d in range(1, 10):
+                    platz = [i for i in u if d in cand[i]]
+                    if len(platz) == 1:
+                        felder.add(platz[0])
+    if "naked_single" in keys:
+        felder.update(i for i in range(81) if not grid[i] and len(cand[i]) == 1)
+    return felder
+
+
+def sichtbare_zuege(puzzle, stage):
+    """Für jeden Lösungsschritt: wie viele Felder sind mit den bis `stage` gelehrten Einern sofort füllbar?
+
+    Nach Pelánek (arXiv 1403.7373) bestimmt vor allem diese Zahl, wie leicht sich ein Sudoku anfühlt:
+    Viele gleichzeitig sichtbare Züge = man findet schnell den nächsten. None, falls nicht lösbar."""
+    keys = {k for k, *_ in E.LADDER[: stage + 1]} & set(_EINER)
+    st = E.State(puzzle)
+    zuege = []
+    while not st.solved():
+        grid, cand = st.snapshot()
+        zuege.append(len(_fuellbare_felder(grid, cand, keys)))
+        if not any(technique(st) for _, technique, *_ in E.LADDER[: stage + 1]):
+            return None
+    return zuege
+
+
+def mensch_wert(puzzle, stage):
+    """(Schnitt sichtbarer Züge in den ersten 25 Schritten, Engpässe, Lücken) – oder None.
+
+    Engpass = ein Schritt vor dem Schlussspurt (letzte 5 Schritte), bei dem nur ein einziger Zug sichtbar ist."""
+    zuege = sichtbare_zuege(puzzle, stage)
+    if zuege is None:
+        return None
+    anfang = zuege[:25]
+    engpaesse = sum(z <= 1 for z in zuege[:-5])
+    return round(sum(anfang) / len(anfang), 2), engpaesse, puzzle.count("0")

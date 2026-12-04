@@ -3,6 +3,12 @@
     python book_data.py              fehlende Lektionen/Meilensteine erzeugen, alles prüfen, Hinweise neu schreiben
     python book_data.py L3 M1        diese neu erzeugen (überschreibt die vorhandenen Dateien!)
     python book_data.py --pruefen    nur prüfen und Hinweise neu schreiben
+    python book_data.py --neues-sudoku L3 L4
+                                     nur das ganze Sudoku und das Bonus-Sudoku dieser Lektionen neu wählen
+                                     (Quizze bleiben, wie sie sind)
+
+Ganze Sudokus werden danach ausgewählt, wie leicht sie sich anfühlen: möglichst viele Züge, die mit den
+bisher gelehrten Techniken sofort sichtbar sind (heft_logik.mensch_wert), nicht nach second_rating.
 
 Bereits erzeugte Dateien in heft/daten/ bleiben unverändert (eingefroren), auch wenn creator.ipynb
 neue Sudokus anhängt – so ändert sich ein fertiges Kapitel nicht von selbst.
@@ -135,21 +141,67 @@ def nimm(positions, rng, n, passt=lambda p: True, quellen=None):
     return out
 
 
-def waehle_sudoku(pool, rng, used):
-    """Ein eher leichtes Sudoku der Stufe (unteres Drittel nach second_rating)."""
-    pool = sorted(frei(pool, used), key=lambda s: (s["second_rating"], -s["clues"], s["puzzle"]))
-    return rng.choice(pool[: max(5, len(pool) // 3)])
+# Ganze Sudokus in Lektionen: im Schnitt so viele sofort sichtbare Züge (ab Stufe 2, siehe H.mensch_wert).
+# Stufe 0/1 haben ohnehin nur ~20 Lücken. Meilensteine dürfen enger sein, aber nicht zäh.
+ZIEL_LEKTION = 8
+ZIEL_MEILENSTEIN = 6
+
+_wert_cache = {}
+
+
+def wert(puzzle, stage):
+    if (puzzle, stage) not in _wert_cache:
+        _wert_cache[puzzle, stage] = H.mensch_wert(puzzle, stage)
+    return _wert_cache[puzzle, stage]
+
+
+def leichtigkeit(puzzle, stage):
+    """Sortierschlüssel: kleiner = fühlt sich leichter an (viele sichtbare Züge, wenig Engpässe, wenig Lücken)."""
+    schnitt, engpaesse, luecken = wert(puzzle, stage)
+    return (-schnitt, engpaesse, luecken, puzzle)
+
+
+def leicht_pool(stage):
+    """Alle Sudokus, deren schwerste Technik genau `stage` ist: Curriculum (Intro, Practice) und Levels."""
+    technique = E.LADDER[stage][0]
+    pool = {s["puzzle"]: s for v in ("intro", "practice") for s in curriculum(stage, v)}
+    for level in ("Beginner", "Easy", "Medium"):
+        for s in levels(level, technique):
+            pool.setdefault(s["puzzle"], s)
+    return [pool[p] for p in sorted(pool)]
+
+
+def waehle_leichte_sudokus(stage, used, n=1):
+    """Die n Sudokus der Stufe, die sich am leichtesten anfühlen (deterministisch, ohne Zufall)."""
+    out = []
+    for s in sorted(frei(leicht_pool(stage), used), key=lambda s: leichtigkeit(s["puzzle"], stage)):
+        if len(out) == n:
+            break
+        if E.needed_stage(s["puzzle"]) == stage and E.count_solutions(s["puzzle"]) == 1:
+            out.append(s)
+    assert len(out) == n, f"Stufe {stage}: nur {len(out)} leichte Sudokus frei"
+    return out
 
 
 def sudoku_eintrag(s, label, stage):
     return {
         "values": s["puzzle"],
         "solution": s["solution"],
-        "gaps": 81 - s["clues"],
+        "gaps": s["puzzle"].count("0"),
         "label": label,
         "stufe": stage,
         "level": LEVEL_DE[level_of(s)],
     }
+
+
+def ganze_sudokus(nr, stage, used):
+    """Ganzes Sudoku und Bonus-Sudoku einer Lektion: die zwei, die sich am leichtesten anfühlen."""
+    sudoku, bonus = waehle_leichte_sudokus(stage, used, 2)
+    return (
+        sudoku_eintrag(sudoku, f"l{nr:02d}-sudoku", stage),
+        sudoku_eintrag(bonus, f"l{nr:02d}-bonus", stage),
+        {sudoku["puzzle"], bonus["puzzle"]},
+    )
 
 
 # ---------------------------------------------------------------- Aufgaben (Einer)
@@ -418,8 +470,8 @@ def lektion02(rng, used):
             }
         )
 
-    sudoku = waehle_sudoku(curriculum(1, "practice"), rng, used | quellen)
-    quellen.add(sudoku["puzzle"])
+    sudoku, bonus, ganze = ganze_sudokus(2, 1, used | quellen)
+    quellen |= ganze
     e = ex["step"]["erklaerung"]
     return {
         "nr": 2,
@@ -430,7 +482,8 @@ def lektion02(rng, used):
         "aufwaermen": {"art": "bloecke", "items": bloecke},
         "aufgaben": [aufgabe_letzte_luecke(p, hilfe=k < 2) for k, p in enumerate(tasks)],
         "erinnerung": dict(aufgabe_letzte_luecke(er, hilfe=False), lektion=1),
-        "sudoku": sudoku_eintrag(sudoku, "l02-sudoku", 1),
+        "sudoku": sudoku,
+        "bonus": bonus,
         "quellen": sorted(quellen),
     }
 
@@ -448,8 +501,8 @@ def _lektion_versteckt(nr, stage, technique, unit_kind, er_technique, er_builder
     tasks = nimm(pos, rng, 4, gut, quellen)
     er_pos = positionen(curriculum(stage, "intro"), stage, er_technique, used)
     (er,) = nimm(er_pos, rng, 1, lambda p: True, quellen)
-    sudoku = waehle_sudoku(curriculum(stage, "practice"), rng, used | quellen)
-    quellen.add(sudoku["puzzle"])
+    sudoku, bonus, ganze = ganze_sudokus(nr, stage, used | quellen)
+    quellen |= ganze
     return {
         "nr": nr,
         "stage": stage,
@@ -459,7 +512,8 @@ def _lektion_versteckt(nr, stage, technique, unit_kind, er_technique, er_builder
         "aufwaermen": {"art": "karten", "items": [aufgabe_versteckt(p, hilfe=2) for p in warm]},
         "aufgaben": [aufgabe_versteckt(p, hilfe=1 if k < 2 else 0) for k, p in enumerate(tasks)],
         "erinnerung": dict(er_builder(er), lektion=er_lektion),
-        "sudoku": sudoku_eintrag(sudoku, f"l{nr:02d}-sudoku", stage),
+        "sudoku": sudoku,
+        "bonus": bonus,
         "quellen": sorted(quellen),
     }
 
@@ -489,8 +543,8 @@ def lektion05(rng, used):
     tasks = nimm(pos, rng, 4, lambda p: True, quellen)
     er_pos = positionen(curriculum(4, "intro"), 4, "hidden_single_line", used)
     (er,) = nimm(er_pos, rng, 1, lambda p: len(p["step"]["erklaerung"]["empty"]) >= 3, quellen)
-    sudoku = waehle_sudoku(curriculum(4, "practice"), rng, used | quellen)
-    quellen.add(sudoku["puzzle"])
+    sudoku, bonus, ganze = ganze_sudokus(5, 4, used | quellen)
+    quellen |= ganze
     return {
         "nr": 5,
         "stage": 4,
@@ -500,7 +554,8 @@ def lektion05(rng, used):
         "aufwaermen": {"art": "karten", "items": [aufgabe_nackt(p, hilfe=2, leiste=True) for p in warm]},
         "aufgaben": [aufgabe_nackt(p, hilfe=1 if k < 2 else 0) for k, p in enumerate(tasks)],
         "erinnerung": dict(aufgabe_versteckt(er, hilfe=0), lektion=4),
-        "sudoku": sudoku_eintrag(sudoku, "l05-sudoku", 4),
+        "sudoku": sudoku,
+        "bonus": bonus,
         "quellen": sorted(quellen),
     }
 
@@ -535,9 +590,13 @@ MEILENSTEINE = {
 }
 
 
-def _verteilt(pool, n, rng):
-    """n Sudokus, über die Schwierigkeit des Pools verteilt (leicht bis schwer)."""
-    pool = sorted(pool, key=lambda s: (s["second_rating"], s["puzzle"]))
+def _verteilt(pool, n, rng, bis_stufe):
+    """n Sudokus, über die Schwierigkeit des Pools verteilt (leicht bis schwer).
+
+    Schwierigkeit = wie zäh es sich anfühlt (H.mensch_wert mit allen bis dahin gelehrten Einern);
+    zu zähe Sudokus (Schnitt sichtbarer Züge < ZIEL_MEILENSTEIN) kommen gar nicht erst in Frage."""
+    pool = [s for s in pool if wert(s["puzzle"], bis_stufe) and wert(s["puzzle"], bis_stufe)[0] >= ZIEL_MEILENSTEIN]
+    pool = sorted(pool, key=lambda s: leichtigkeit(s["puzzle"], bis_stufe))
     out = []
     for k in range(n):
         lo = len(pool) * k // n
@@ -555,7 +614,7 @@ def meilenstein(nr, rng, used):
         for quelle, n in specs:
             pool = frei(_quelle(quelle), taken)
             chosen = []
-            for s in _verteilt(pool, n * 3, rng):  # Reserve, falls eines nicht passt
+            for s in _verteilt(pool, n * 3, rng, spec["bis_stufe"]):  # Reserve, falls eines nicht passt
                 if len(chosen) == n:
                     break
                 if s["puzzle"] in taken or E.needed_stage(s["puzzle"]) != E.STAGE_OF[s["technique"]]:
@@ -564,7 +623,7 @@ def meilenstein(nr, rng, used):
                 taken.add(s["puzzle"])
             assert len(chosen) == n, (quelle, len(chosen))
             out += chosen
-        return sorted(out, key=lambda s: s["second_rating"])
+        return sorted(out, key=lambda s: leichtigkeit(s["puzzle"], spec["bis_stufe"]))
 
     neu, wdh = ziehen(spec["neu"]), ziehen(spec["wdh"])
     # Wiederholungen gleichmäßig zwischen die neuen Sudokus streuen (Interleaving);
@@ -634,7 +693,11 @@ def pruefe_lektion(d):
     for t in d["aufwaermen"]["items"] + d["aufgaben"] + ([d["erinnerung"]] if d["erinnerung"] else []):
         pruefe_aufgabe(t)
     assert len(d["aufgaben"]) == 4
-    pruefe_sudoku(d["sudoku"], stage_genau=d["stage"])
+    for s in (d["sudoku"], d["bonus"]):
+        pruefe_sudoku(s, stage_genau=d["stage"])
+        if d["stage"] >= 2:  # nicht nur formal lösbar, sondern auch menschlich gut zu finden
+            schnitt = wert(s["values"], d["stage"])[0]
+            assert schnitt >= ZIEL_LEKTION, (s["label"], "zu wenig sichtbare Züge", schnitt)
 
 
 def pruefe_meilenstein(m):
@@ -664,18 +727,20 @@ def _hinweis(values, stage):
     raise NotImplementedError(key)
 
 
-def hinweise(dateien):
-    out = []
-    for key, d in dateien:
-        if key.startswith("L"):
-            s = d["sudoku"]
-            ort, was = _hinweis(s["values"], d["stage"])
-            out.append({"label": s["label"], "titel": f"Lektion {d['nr']}, ganzes Sudoku", "ort": ort, "was": was})
-        else:
-            for k, s in enumerate(d["sudokus"]):
-                ort, was = _hinweis(s["values"], d["bis_stufe"])
-                out.append({"label": s["label"], "titel": f"Meilenstein {d['nr']}, Sudoku {k + 1}", "ort": ort, "was": was})
-    return out
+def ergaenze_hinweise(key, d):
+    """Hinweise direkt an die ganzen Sudokus hängen (Lektion: das ganze Sudoku; Meilenstein: alle zehn).
+    Rückgabe: ob sich etwas geändert hat."""
+    if key.startswith("L"):
+        paare = [(d["sudoku"], d["stage"])]
+    else:
+        paare = [(s, d["bis_stufe"]) for s in d["sudokus"]]
+    geaendert = False
+    for s, stage in paare:
+        ort, was = _hinweis(s["values"], stage)
+        if s.get("hinweis") != {"ort": ort, "was": was}:
+            s["hinweis"] = {"ort": ort, "was": was}
+            geaendert = True
+    return geaendert
 
 
 # ---------------------------------------------------------------- Dateien
@@ -704,6 +769,10 @@ def main(argv):
     DATEN.mkdir(parents=True, exist_ok=True)
     neu = {a.upper() for a in argv if not a.startswith("--")}
     nur_pruefen = "--pruefen" in argv
+    tausch = set()
+    if "--neues-sudoku" in argv:  # nur das ganze Sudoku (und den Bonus) dieser Lektionen austauschen
+        tausch, neu = neu, set()
+        assert all(k.startswith("L") for k in tausch), "--neues-sudoku gilt nur für Lektionen"
 
     # Lektion 1 aus Phase 0 ins neue Schema übernehmen (gleiche Sudokus)
     if pfad("L1").exists() and "nr" not in lade("L1"):
@@ -724,6 +793,28 @@ def main(argv):
         vorhanden[key] = data
         print(f"{key} erzeugt")
 
+    # Ganze Sudokus austauschen (--neues-sudoku) und fehlende Bonus-Sudokus ergänzen; die Quizze bleiben
+    for key in BUCH:
+        if not key.startswith("L") or key not in vorhanden or nur_pruefen:
+            continue
+        d = vorhanden[key]
+        if key not in tausch and "bonus" in d:
+            continue
+        quellen = quellen_von(d)
+        if key in tausch:
+            quellen.discard(d["sudoku"]["values"])
+            if "bonus" in d:
+                quellen.discard(d["bonus"]["values"])
+        used = quellen.union(*(quellen_von(x) for k, x in vorhanden.items() if k != key))
+        if key in tausch:
+            d["sudoku"], d["bonus"], ganze = ganze_sudokus(d["nr"], d["stage"], used)
+        else:
+            (b,) = waehle_leichte_sudokus(d["stage"], used, 1)
+            d["bonus"], ganze = sudoku_eintrag(b, f"l{d['nr']:02d}-bonus", d["stage"]), {b["puzzle"]}
+        d["quellen"] = sorted(quellen | ganze)
+        speichere(key, d)
+        print(f"{key}: " + ("neues ganzes Sudoku und Bonus" if key in tausch else "Bonus-Sudoku ergänzt"))
+
     # Prüfungen für alles, was da ist
     alle = []
     for key in BUCH:
@@ -738,9 +829,10 @@ def main(argv):
             assert q not in seen, f"Sudoku doppelt im Buch: {seen[q]} und {key}"
             seen[q] = key
 
-    with open(DATEN / "hinweise.json", "w") as f:
-        json.dump(hinweise(alle), f, ensure_ascii=False, indent=1)
-        f.write("\n")
+    for key, d in alle:
+        if ergaenze_hinweise(key, d):
+            speichere(key, d)
+    (DATEN / "hinweise.json").unlink(missing_ok=True)  # früher: alle Hinweise hinten im Heft
     print(f"geprüft: {', '.join(k for k, _ in alle)}  ({len(seen)} verschiedene Sudokus, alle Prüfungen bestanden)")
 
 

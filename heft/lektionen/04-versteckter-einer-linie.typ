@@ -18,7 +18,7 @@
     oder Block schon eine 3 steht.
   ],
   beispiel: b => [
-    Wohin mit der #b.digit in #b.unit_word? Die eingekreisten Zahlen sperren
+    Wohin mit der #b.digit #einheit-im(b.unit_word)? Die eingekreisten Zahlen sperren
     #b.gesperrt der #b.frei freien Felder (✗). Nur ein Feld bleibt übrig.
   ],
   warum: _warum,
@@ -28,7 +28,7 @@
   ],
   aufwaermen: [Wo steht die gesuchte Zahl in der gelben Zeile oder Spalte? Ringe und Pfeile zeigen, was sperrt.],
   jetzt-sie: [Wo steht die Zahl in der gelben Zeile oder Spalte?],
-  ohne-hilfe: [*Jetzt ohne Hilfe:* Nur noch die Zeile oder Spalte ist markiert.],
+  ohne-hilfe: [*Jetzt ohne Hilfe:* Wo steht die Zahl in der gelben Zeile oder Spalte?],
   sudoku-titel: "Ein Sudoku der Stufe „Leicht“",
   sudoku-text: s => [
     #s.gaps Lücken. Sie brauchen alles, was Sie bisher kennen – auch den Blick auf ganze Zeilen und Spalten.

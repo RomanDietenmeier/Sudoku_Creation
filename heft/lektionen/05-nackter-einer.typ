@@ -24,7 +24,7 @@
   tipp: [Die Ziffernleiste hilft: Streichen Sie jede Zahl, die Sie sehen. Was übrig bleibt, gehört ins Feld.],
   aufwaermen: [Welche Zahl passt ins kräftig gelbe Feld? Streichen Sie in der Leiste jede Zahl, die in der gelben Zeile, Spalte oder im Block steht.],
   jetzt-sie: [Welche Zahl passt nur noch in das kräftig gelbe Feld?],
-  ohne-hilfe: [*Jetzt ohne Hilfe:* Zeile, Spalte und Block suchen Sie selbst.],
+  ohne-hilfe: [*Jetzt ohne Hilfe:* Welche Zahl passt nur noch in das kräftig gelbe Feld? Zeile, Spalte und Block suchen Sie selbst.],
   sudoku-titel: "Ein Sudoku der Stufe „Mittel“",
   sudoku-text: s => [
     #s.gaps Lücken. Irgendwann brauchen Sie hier den nackten Einer – ein Feld, in das nur noch eine Zahl passt.

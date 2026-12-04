@@ -28,7 +28,7 @@
   aufwaermen: [Welche Zahl fehlt? Schreiben Sie sie direkt in die Lücke.],
   senkrecht: [Und jetzt senkrecht – Spalten lesen Sie von oben nach unten:],
   jetzt-sie: [Welche Zahl gehört in das kräftig gelbe Feld?],
-  ohne-hilfe: [*Jetzt ohne Hilfe:* Welche Zeile oder Spalte ist schon fast voll?],
+  ohne-hilfe: [*Jetzt ohne Hilfe:* Welche Zahl gehört in das kräftig gelbe Feld?],
   sudoku-titel: "Ihr erstes ganzes Sudoku",
   sudoku-text: s => [
     #s.gaps Lücken. Nicht jede ist sofort die letzte in ihrer Zeile oder Spalte –
