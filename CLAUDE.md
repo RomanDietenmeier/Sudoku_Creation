@@ -6,8 +6,9 @@
 |---|---|
 | `sudoku_engine.py` | Gemeinsame Engine. Sie enthält: Technik-Leiter mit 20 Stufen (`LADDER`, leichteste zuerst), `solve_with(puzzle, stage)`, `needed_stage`, `count_solutions`, `second_rate` (feine Bewertung) und `load_human_rate()`. |
 | `creator.ipynb` | Erzeugt pro Technikstufe Intro- und Practice-Sudokus in `curriculum_sudokus.jsonl` und pro Level (Beginner bis Extreme) Sudokus in `level_sudokus.jsonl`. Hängt neue an (`APPEND = True`). |
-| `book_data.py` | Exportiert die Aufgaben für das Heft als JSON nach `heft/daten/`, mit festem `SEED` und eingebauten Prüfungen. |
-| `heft/` | Das DIN-A5-Lernheft in Typst (siehe unten). |
+| `heft_logik.py` | Protokolliert Lösungswege (`step_trace`) und erklärt jeden Schritt zeichenbar (Zelle, Einheit, sperrende Ziffern …). Pflichtprüfung: Die Erklärung stimmt mit der Engine überein. |
+| `book_data.py` | Exportiert Lektionen, Meilensteine und Hinweise als JSON nach `heft/daten/`. Bereits erzeugte Dateien bleiben eingefroren (neu nur mit `python book_data.py L3`). Prüft alles und lässt kein Sudoku doppelt zu. |
+| `heft/` | Das DIN-A5-Lernheft in Typst (siehe unten). `bausteine.typ` enthält die Seiten für Lektion, Meilenstein, Hinweise und Lösungen; `lektionen/NN-*.typ` enthalten nur noch die Texte (`daten`, `texte`); `meilensteine.typ` die Meilenstein-Texte. |
 | `algorithm.ipynb`, `human_rate.ipynb`, `exploration.ipynb`, `second_human_rate.ipynb`, `easiest_sudokus.ipynb` und die zugehörigen `*.jsonl` | Ältere Generatoren und Bewertungen. **Nicht verändern.** |
 | `buch_referenz/` | Private Abschrift eines gekauften Sudoku-Strategiebuchs. Git-ignoriert und **urheberrechtlich geschützt**. |
 
@@ -72,6 +73,7 @@
   python book_data.py
   typst compile heft/main.typ heft/build/heft.pdf
   typst compile --format png --ppi 110 heft/main.typ "heft/build/seite-{p}.png"   # Vorschau-Bilder
+  typst compile --input sw=1 heft/main.typ heft/build/heft-sw.pdf                  # Schwarzweiß-Probe
   ```
   - typst liegt in `~/.local/bin`.
   - Live-Vorschau in VS Code mit der Erweiterung Tinymist.
@@ -86,13 +88,29 @@
 
 ## Fahrplan
 
+Der ausführliche Plan für das ganze Buch steht in **[heft/PLAN.md](heft/PLAN.md)**: Kapitel, Lektionstypen, Meilensteine, Technik und Phasen.
+
+Entscheidungen des Nutzers:
+- die 20 Generator-Techniken, keine Extras;
+- ein dickes Buch mit etwa 200 A5-Seiten, Klebebindung oder Print-on-Demand;
+- farbig, aber auch in Schwarzweiß lesbar;
+- 10 Sudokus pro Meilenstein.
+
 | Phase | Inhalt | Stand |
 |---|---|---|
 | 0 | Vorlage, `sudoku.typ`, Datenexport, Lektion 1 „Die letzte Lücke“ | erledigt am 04.12.2026, vom Nutzer für gut befunden |
-| 1 | Lektionen für die Stufen 0–4 (letzte Lücke in Zeile/Spalte und im Block, versteckter Einer im Block und in Zeile/Spalte, nackter Einer) und Mischrunde 1 | offen |
-| 2 | Kandidatenschreibweise sowie die Stufen 5–8 (Pointing, Claiming, nacktes und verstecktes Paar) | offen |
-| 3 | Stufen 9–19 (Dreier, X-Wing, Flügel, Färben, Rechteck, Swordfish, Ketten) | offen |
-| 4 | Schwierigkeitsteil mit `level_sudokus.jsonl`, Umschlag, Druck (A5-Seiten als Broschüre auf A4) | offen |
+| 1 | Ausbau (Erklär-Logik, Lektionsregister, Bausteine, Inhaltsverzeichnis, Hinweise, SW-Farben) und Kapitel 1: L2–L5, Meilensteine M1–M2 | umgesetzt am 04.12.2026 (44 Seiten), wartet auf Feedback |
+| 2 | Kapitel 2 „Notizen machen“: L6–L10, M3–M4 | offen |
+| 3 | Kapitel 3 und 4 „Dreier und Fische“, „Flügel“: L11–L16, M5–M6 | offen |
+| 4 | Kapitel 5 und 6 „Für Profis“, „Ketten“: L17–L21, M7–M8, Urkunde | offen |
+| 5 | Druckfertig: Umschlag, Korrektur, Probedruck, Druckerei | offen |
+
+**Wichtige Gedankengänge aus der Recherche:**
+- **Interleaving:** In Meilensteinen braucht das nächste Sudoku möglichst eine andere schwerste Technik als das vorige.
+- **Verteilte Wiederholung:** Jede Lektion hat eine Aufgabe „Zur Erinnerung“, und in den Meilensteinen wiederholen etwa 4 von 10 Sudokus ältere Techniken.
+- **Selbsterklärung:** Jedes Beispiel stellt eine Warum-Frage.
+- **Desirable difficulties:** Ein Hinweis-Teil gibt zuerst nur an, *wo* man schauen soll, dann *was* man dort findet. Erst danach kommt die Lösung.
+- **Lehrreihenfolge = `LADDER`-Reihenfolge**, damit kein Sudoku eine noch nicht gelehrte Technik braucht.
 
 ## Quellen
 
@@ -101,6 +119,26 @@
 - [UCF Faculty Center: Handout zu Worked und Faded Examples](https://fctl.ucf.edu/wp-content/uploads/sites/15/2022/09/2022-09-20_Main_Handout.pdf): Lösungsschritte schrittweise weglassen.
 - [Universität Utrecht: Testing-Effekt und Beispiel-Aufgabe-Paare](https://dspace.library.uu.nl/bitstream/handle/1874/327549/Testing.pdf?sequence=1): Beispiel-Aufgabe-Paare bieten Abrufübung.
 - [Andy Matuschak: Worked example effect](https://notes.andymatuschak.org/zD8D8PPRBDEFk3JeM2vaWrn).
+- [Rohrer & Hartwig: Spaced and Interleaved Mathematics Practice](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-spaced-and-interleaved-mathematics-practice-rohrer-hartwig.pdf): gemischte statt geblockter Übung.
+- [IES: Interleaved Mathematics Practice](https://ies.ed.gov/use-work/awards/interleaved-mathematics-practice)
+- [Rohrer u. a. 2014, Psychonomic Bulletin & Review](https://link.springer.com/article/10.3758/s13423-014-0588-3)
+- [Rohrer u. a. 2019, Studie mit 54 Klassen](https://Www.Gwern.net/doc/psychology/spaced-repetition/2019-rohrer.pdf)
+- [Bjork: Desirable Difficulties](https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/DDAndErrorsEnhanceLearning.pdf): produktive Anstrengung; Grundlage für die gestuften Hinweise.
+- [Worked Examples, Selbsterklärung und Fading (arXiv 2307.06315)](https://arxiv.org/pdf/2307.06315)
+
+### Kandidaten-Notation
+- [Snyder-Notation (SudokuBliss)](https://sudokubliss.com/guides/snyder-notation)
+- [Pencil Marks (Puzzlemadness)](https://puzzlemadness.co.uk/howtoplay/sudoku/pencil-marks)
+
+### Technik-Reihenfolge
+- [SudokuWiki: Strategy Families](https://www.sudokuwiki.org/strategy_families)
+- [HoDoKu: Einführung in die Techniken](https://hodoku.sourceforge.net/en/tech_intro.php)
+- [Sudopedia: Solving technique](https://sudopedia.sudocue.net/index.php/Solving_technique)
+
+### Druck
+- [KDP: Trim size](https://kdp.amazon.com/help/topic/GVBQ3CMEQW3W2VL6): Mindestens 24 Seiten. Ob A5 möglich ist, muss im KDP-Menü geprüft werden.
+- [Saxoprint: Datenblatt Klebebindung](https://api.saxoprint.de/print-templates/datasheets/de/datasheet_perfect-binding.pdf)
+- [pdfbook2 (Ubuntu-Handbuch)](https://manpages.ubuntu.com/manpages/noble/man1/pdfbook2.1.html): Ausschießen als Broschüre, falls doch einmal ein Heft zu Hause gedruckt werden soll.
 
 ### Lern-Apps (Vorbild für die Sortierung nach Technik)
 - [How To Sudoku](https://apps.apple.com/app/id6755764818)

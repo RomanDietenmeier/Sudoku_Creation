@@ -1,0 +1,152 @@
+[
+ {
+  "label": "l01-sudoku",
+  "titel": "Lektion 1, ganzes Sudoku",
+  "ort": "Schauen Sie auf Zeile 5.",
+  "was": "Dort fehlt nur noch eine Zahl: die 5."
+ },
+ {
+  "label": "l02-sudoku",
+  "titel": "Lektion 2, ganzes Sudoku",
+  "ort": "Schauen Sie auf Block 4.",
+  "was": "Dort fehlt nur noch eine Zahl: die 5."
+ },
+ {
+  "label": "l03-sudoku",
+  "titel": "Lektion 3, ganzes Sudoku",
+  "ort": "Schauen Sie auf Block 1 und die 6.",
+  "was": "Die 6 hat dort nur noch einen Platz: Zeile 3, Spalte 2."
+ },
+ {
+  "label": "m1-s1",
+  "titel": "Meilenstein 1, Sudoku 1",
+  "ort": "Schauen Sie auf Zeile 5.",
+  "was": "Dort fehlt nur noch eine Zahl: die 3."
+ },
+ {
+  "label": "m1-s2",
+  "titel": "Meilenstein 1, Sudoku 2",
+  "ort": "Schauen Sie auf Block 1 und die 4.",
+  "was": "Die 4 hat dort nur noch einen Platz: Zeile 2, Spalte 3."
+ },
+ {
+  "label": "m1-s3",
+  "titel": "Meilenstein 1, Sudoku 3",
+  "ort": "Schauen Sie auf Zeile 1.",
+  "was": "Dort fehlt nur noch eine Zahl: die 9."
+ },
+ {
+  "label": "m1-s4",
+  "titel": "Meilenstein 1, Sudoku 4",
+  "ort": "Schauen Sie auf Block 1 und die 7.",
+  "was": "Die 7 hat dort nur noch einen Platz: Zeile 3, Spalte 3."
+ },
+ {
+  "label": "m1-s5",
+  "titel": "Meilenstein 1, Sudoku 5",
+  "ort": "Schauen Sie auf Block 1 und die 8.",
+  "was": "Die 8 hat dort nur noch einen Platz: Zeile 2, Spalte 1."
+ },
+ {
+  "label": "m1-s6",
+  "titel": "Meilenstein 1, Sudoku 6",
+  "ort": "Schauen Sie auf Block 1.",
+  "was": "Dort fehlt nur noch eine Zahl: die 5."
+ },
+ {
+  "label": "m1-s7",
+  "titel": "Meilenstein 1, Sudoku 7",
+  "ort": "Schauen Sie auf Block 1 und die 7.",
+  "was": "Die 7 hat dort nur noch einen Platz: Zeile 3, Spalte 3."
+ },
+ {
+  "label": "m1-s8",
+  "titel": "Meilenstein 1, Sudoku 8",
+  "ort": "Schauen Sie auf Block 3.",
+  "was": "Dort fehlt nur noch eine Zahl: die 3."
+ },
+ {
+  "label": "m1-s9",
+  "titel": "Meilenstein 1, Sudoku 9",
+  "ort": "Schauen Sie auf Block 1 und die 1.",
+  "was": "Die 1 hat dort nur noch einen Platz: Zeile 1, Spalte 1."
+ },
+ {
+  "label": "m1-s10",
+  "titel": "Meilenstein 1, Sudoku 10",
+  "ort": "Schauen Sie auf Block 1 und die 6.",
+  "was": "Die 6 hat dort nur noch einen Platz: Zeile 2, Spalte 2."
+ },
+ {
+  "label": "l04-sudoku",
+  "titel": "Lektion 4, ganzes Sudoku",
+  "ort": "Schauen Sie auf Zeile 3 und die 5.",
+  "was": "Die 5 hat dort nur noch einen Platz: Zeile 3, Spalte 6."
+ },
+ {
+  "label": "l05-sudoku",
+  "titel": "Lektion 5, ganzes Sudoku",
+  "ort": "Schauen Sie auf das Feld in Zeile 2, Spalte 7.",
+  "was": "Zeile, Spalte und Block lassen dort nur noch die 4 übrig."
+ },
+ {
+  "label": "m2-s1",
+  "titel": "Meilenstein 2, Sudoku 1",
+  "ort": "Schauen Sie auf Block 1 und die 7.",
+  "was": "Die 7 hat dort nur noch einen Platz: Zeile 1, Spalte 3."
+ },
+ {
+  "label": "m2-s2",
+  "titel": "Meilenstein 2, Sudoku 2",
+  "ort": "Schauen Sie auf Zeile 2 und die 4.",
+  "was": "Die 4 hat dort nur noch einen Platz: Zeile 2, Spalte 4."
+ },
+ {
+  "label": "m2-s3",
+  "titel": "Meilenstein 2, Sudoku 3",
+  "ort": "Schauen Sie auf Block 1 und die 4.",
+  "was": "Die 4 hat dort nur noch einen Platz: Zeile 2, Spalte 2."
+ },
+ {
+  "label": "m2-s4",
+  "titel": "Meilenstein 2, Sudoku 4",
+  "ort": "Schauen Sie auf Spalte 2 und die 3.",
+  "was": "Die 3 hat dort nur noch einen Platz: Zeile 3, Spalte 2."
+ },
+ {
+  "label": "m2-s5",
+  "titel": "Meilenstein 2, Sudoku 5",
+  "ort": "Schauen Sie auf Zeile 4 und die 6.",
+  "was": "Die 6 hat dort nur noch einen Platz: Zeile 4, Spalte 5."
+ },
+ {
+  "label": "m2-s6",
+  "titel": "Meilenstein 2, Sudoku 6",
+  "ort": "Schauen Sie auf Block 2 und die 6.",
+  "was": "Die 6 hat dort nur noch einen Platz: Zeile 2, Spalte 5."
+ },
+ {
+  "label": "m2-s7",
+  "titel": "Meilenstein 2, Sudoku 7",
+  "ort": "Schauen Sie auf das Feld in Zeile 2, Spalte 5.",
+  "was": "Zeile, Spalte und Block lassen dort nur noch die 6 übrig."
+ },
+ {
+  "label": "m2-s8",
+  "titel": "Meilenstein 2, Sudoku 8",
+  "ort": "Schauen Sie auf Block 2 und die 6.",
+  "was": "Die 6 hat dort nur noch einen Platz: Zeile 1, Spalte 4."
+ },
+ {
+  "label": "m2-s9",
+  "titel": "Meilenstein 2, Sudoku 9",
+  "ort": "Schauen Sie auf das Feld in Zeile 7, Spalte 6.",
+  "was": "Zeile, Spalte und Block lassen dort nur noch die 4 übrig."
+ },
+ {
+  "label": "m2-s10",
+  "titel": "Meilenstein 2, Sudoku 10",
+  "ort": "Schauen Sie auf das Feld in Zeile 8, Spalte 6.",
+  "was": "Zeile, Spalte und Block lassen dort nur noch die 3 übrig."
+ }
+]

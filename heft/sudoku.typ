@@ -8,18 +8,26 @@
 
 #let _txt = text
 
+// Schwarzweiß-Vorschau: typst compile --input sw=1 ... wandelt alle Heftfarben in Graustufen um
+#let sw = sys.inputs.at("sw", default: "0") == "1"
+#let farbe(c) = if sw { luma(c) } else { c }
+
+// Die Flächenfarben sind so gewählt, dass sie auch in Graustufen klar verschieden sind:
+// weiß 100 %, grau 96 % (mit blassen Ziffern), hell 88 %, dunkel 77 % (mit dickem Rahmen)
 #let farben = (
   linie: black,
   vorgabe: black,
-  eingetragen: rgb("#1f7a8c"), // neu eingetragene Ziffern, Akzent des Hefts
-  hell: rgb("#fff0b3"), // "hier hinschauen"
-  dunkel: rgb("#ffcf4d"), // "hier passiert es"
-  grau-fill: rgb("#efefef"), // "brauchen Sie gerade nicht"
-  grau-ziffer: rgb("#b8b8b8"),
-  kandidat: rgb("#555555"),
-  gestrichen: rgb("#d1495b"),
-  markiert: rgb("#ffcf4d"),
-  text: rgb("#1f7a8c"),
+  eingetragen: farbe(rgb("#1f7a8c")), // neu eingetragene Ziffern, Akzent des Hefts
+  hell: farbe(rgb("#ffe27a")), // "hier hinschauen"
+  dunkel: farbe(rgb("#ffc23d")), // "hier gehört die Antwort hin"
+  rahmen: farbe(rgb("#b07800")), // Rahmen des Antwortfelds
+  grau-fill: farbe(rgb("#f4f4f4")), // "brauchen Sie gerade nicht"
+  grau-ziffer: farbe(rgb("#b8b8b8")),
+  kandidat: farbe(rgb("#555555")),
+  gestrichen: farbe(rgb("#d1495b")),
+  markiert: farbe(rgb("#ffc23d")),
+  text: farbe(rgb("#1f7a8c")),
+  ring: farbe(rgb("#d1495b")), // Ring um eine blockierende Ziffer
 )
 
 #let _ziffern(s) = s.clusters().map(int)
@@ -60,6 +68,8 @@
 //   candidates  (r1c2: "12x4*5") kleine Ziffern; x = gestrichen, * = hervorgehoben
 //   text        (r2c2: "A") Buchstaben oder Zeichen in Zellen
 //   lines       ((path: ("r1c1", "r1c9.R"), arrow: true, width: "thick", color: red, style: "dashed"),)
+//   rings       Zellen, deren Ziffer eingekreist wird (z. B. die Ziffer, die ein Feld sperrt)
+//   crosses     Zellen mit einem kleinen ✗ (gesperrtes Feld)
 #let sudoku(
   values,
   size: 100mm,
@@ -71,6 +81,8 @@
   candidates: (:),
   text: (:),
   lines: (),
+  rings: (),
+  crosses: (),
 ) = {
   let z = size / 9
   let w = values.replace(regex("[^0-9.]"), "").clusters().map(ch => if ch == "." { 0 } else { int(ch) })
@@ -176,6 +188,24 @@
       }
     }
 
+    // Ringe um Ziffern und ✗ in gesperrten Feldern
+    for (r, c) in zellen(rings) {
+      if drin(r, c) {
+        place(dx: (c - c0 + 0.5) * z - z * 0.36, dy: (r - r0 + 0.5) * z - z * 0.36, circle(
+          radius: z * 0.36,
+          stroke: (paint: farben.ring, thickness: 1.1pt),
+        ))
+      }
+    }
+    for (r, c) in zellen(crosses) {
+      if drin(r, c) {
+        let s = (paint: farben.ring, thickness: 1pt, cap: "round")
+        let (x, y) = ((c - c0) * z, (r - r0) * z)
+        place(line(start: (x + z * 0.3, y + z * 0.3), end: (x + z * 0.7, y + z * 0.7), stroke: s))
+        place(line(start: (x + z * 0.7, y + z * 0.3), end: (x + z * 0.3, y + z * 0.7), stroke: s))
+      }
+    }
+
     // Gitterlinien: dünn innen, dick an Blockgrenzen und am Rand des Ausschnitts
     let duenn = 0.4pt + farben.linie
     let dick = (paint: farben.linie, thickness: 1.4pt, cap: "square")
@@ -190,6 +220,18 @@
       place(line(start: (x, 0pt), end: (x, bh), stroke: if calc.rem(k, 3) == 0 or k == c0 or k == c1 + 1 {
         dick
       } else { duenn }))
+    }
+
+    // Antwortfeld: zusätzlich ein dicker Rahmen (bleibt auch in Schwarzweiß erkennbar)
+    for i in set-dark {
+      let (r, c) = (calc.div-euclid(i, 9), calc.rem(i, 9))
+      if drin(r, c) {
+        place(dx: (c - c0) * z + 1.1pt, dy: (r - r0) * z + 1.1pt, rect(
+          width: z - 2.2pt,
+          height: z - 2.2pt,
+          stroke: 1.3pt + farben.rahmen,
+        ))
+      }
     }
 
     // Linien und Pfeile
