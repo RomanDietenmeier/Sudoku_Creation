@@ -25,3 +25,6 @@ Thumbs.db
 
 puzzles_*_btw_the_book_is_gerneral_to_hard.json
 /buch_referenz/**
+
+# Typst build output (heft)
+heft/build/
